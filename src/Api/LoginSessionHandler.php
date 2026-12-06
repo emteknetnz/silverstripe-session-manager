@@ -2,8 +2,12 @@
 
 namespace SilverStripe\SessionManager\Api;
 
+use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Admin\Api\RecordResolver;
+use SilverStripe\Admin\Api\ResourceHandler;
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
@@ -14,9 +18,22 @@ use SilverStripe\SessionManager\Models\LoginSession;
  * The two routes of the session list under /admin/api/session-manager/login-sessions. LoginSession is on the
  * deny list, so these are fixed operations that call the model's canView() and canDelete().
  */
-class LoginSessionHandler
+class LoginSessionHandler implements ResourceHandler
 {
     use Injectable;
+
+    public function handleApiRequest(HTTPRequest $request, string $rest, ApiController $controller): HTTPResponse
+    {
+        $method = $request->httpMethod();
+        if ($method === 'GET' && $rest === '') {
+            return $controller->jsonSuccess(200, $this->list($request))->addHeader('Cache-Control', 'private');
+        }
+        if ($method === 'DELETE' && $rest !== '' && !str_contains($rest, '/')) {
+            $this->remove($rest);
+            return $controller->jsonSuccess(204);
+        }
+        throw RecordResolver::singleton()->createNotFound();
+    }
 
     /**
      * Only the sessions of the named member that the user may view, so another member's ID gives an empty list.
