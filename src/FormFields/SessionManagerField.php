@@ -12,6 +12,8 @@ use SilverStripe\Model\ModelData;
 
 class SessionManagerField extends FormField
 {
+    protected $schemaComponent = 'SessionManagerField';
+
     /**
      * @var string
      */
@@ -90,6 +92,22 @@ class SessionManagerField extends FormField
     public function Field($properties = array())
     {
         return $this->renderWith(SessionManagerField::class);
+    }
+
+    /**
+     * The data.layout reference of the REST admin, or an empty array when the user may not view the entry.
+     *
+     * @return array{member?: int}
+     */
+    public function getApiLayoutEntry(?Member $member): array
+    {
+        $owner = $this->getForm()?->getRecord();
+        if (!$member || !($owner instanceof Member) || !$owner->exists()) {
+            return [];
+        }
+        // As MemberExtension does, the first session stands for the others
+        $session = LoginSession::getCurrentSessions($owner)->first();
+        return $session && $session->canView($member) ? ['member' => (int) $owner->ID] : [];
     }
 
     /**
