@@ -16,7 +16,7 @@ function SessionManagerField(props) {
 }
 
 SessionManagerField.propTypes = {
-  loginSessions: PropTypes.arrayOf(LoginSessionContainer.propTypes)
+  loginSessions: PropTypes.arrayOf(LoginSessionContainer.propTypes),
 };
 
 export default SessionManagerField;

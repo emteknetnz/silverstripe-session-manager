@@ -25,50 +25,70 @@ function LoginSession(props) {
     const createdElapsed = created.fromNow();
     const lastAccessedElapsed = lastAccessed.fromNow();
     const activityTooltip = i18n.inject(
-      i18n._t('Admin.ACTIVITY_TOOLTIP_TEXT', 'Signed in {signedIn}, Last active {lastActive}'),
+      i18n._t(
+        'Admin.ACTIVITY_TOOLTIP_TEXT',
+        'Signed in {signedIn}, Last active {lastActive}',
+      ),
       {
         signedIn: created.format(format),
-        lastActive: lastAccessed.format(format)
-      }
+        lastActive: lastAccessed.format(format),
+      },
     );
-    const lastActiveStr = props.IsCurrent ?
-      i18n.inject(
-        i18n._t('SessionManager.AUTHENTICATED', 'authenticated {createdElapsed}...'),
-        { createdElapsed }
-      )
+    const lastActiveStr = props.IsCurrent
+      ? i18n.inject(
+          i18n._t(
+            'SessionManager.AUTHENTICATED',
+            'authenticated {createdElapsed}...',
+          ),
+          { createdElapsed },
+        )
       : i18n.inject(
-        i18n._t('SessionManager.LAST_ACTIVE', 'last active {lastAccessedElapsed}...'),
-        { lastAccessedElapsed }
-      );
+          i18n._t(
+            'SessionManager.LAST_ACTIVE',
+            'last active {lastAccessedElapsed}...',
+          ),
+          { lastAccessedElapsed },
+        );
 
     return (
-      <span data-bs-toggle="tooltip" data-placement="top" title={activityTooltip}>
+      <span
+        data-bs-toggle="tooltip"
+        data-placement="top"
+        title={activityTooltip}
+      >
         , {lastActiveStr}
       </span>
     );
   }
 
   const currentStr = i18n._t('SessionManager.CURRENT', 'Current');
-  const logOutStr = (props.submitting || (props.complete && !props.failed)) ?
-    i18n._t('SessionManager.LOGGING_OUT', 'Logging out...')
-    : i18n._t('SessionManager.LOG_OUT', 'Log out');
+  const logOutStr =
+    props.submitting || (props.complete && !props.failed)
+      ? i18n._t('SessionManager.LOGGING_OUT', 'Logging out...')
+      : i18n._t('SessionManager.LOG_OUT', 'Log out');
 
   return (
-    <div className={`login-session ${(props.complete && !props.failed) ? 'hidden' : ''}`}>
+    <div
+      className={`login-session ${props.complete && !props.failed ? 'hidden' : ''}`}
+    >
       <p>{props.UserAgent}</p>
       <p className="text-muted">
         {props.IPAddress}
         {createTooltip()}
       </p>
       <p>
-        {props.IsCurrent &&
+        {props.IsCurrent && (
           <strong className="text-success">{currentStr}</strong>
-        }
-        {!props.IsCurrent && <Button
-          color="link"
-          className="login-session__logout"
-          onClick={() => attemptLogOut()}
-        >{logOutStr}</Button>}
+        )}
+        {!props.IsCurrent && (
+          <Button
+            color="link"
+            className="login-session__logout"
+            onClick={() => attemptLogOut()}
+          >
+            {logOutStr}
+          </Button>
+        )}
       </p>
     </div>
   );

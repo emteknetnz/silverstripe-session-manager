@@ -13,8 +13,8 @@ function createEndpoint(logOutEndpoint) {
     method: 'delete',
     payloadSchema: {
       id: { urlReplacement: ':id', remove: true },
-      SecurityID: { querystring: true }
-    }
+      SecurityID: { querystring: true },
+    },
   });
 }
 
@@ -32,17 +32,20 @@ function LoginSessionContainer(props) {
     const endpoint = createEndpoint(props.LogOutEndpoint);
     return endpoint({
       id: props.ID,
-      SecurityID: Config.get('SecurityID')
+      SecurityID: Config.get('SecurityID'),
     })
-      .then(response => {
+      .then((response) => {
         props.displayToastSuccess(response.message);
       })
-      .catch(err => {
+      .catch((err) => {
         setFailed(true);
-        return err.response.text().then(json => {
-        // Try to parse the error response
+        return err.response.text().then((json) => {
+          // Try to parse the error response
           const response = JSON.parse(json);
-          if (typeof response !== 'object' || typeof response.message !== 'string') {
+          if (
+            typeof response !== 'object' ||
+            typeof response.message !== 'string'
+          ) {
             return Promise.reject('No readable error message');
           }
           props.displayToastFailure(response.message);
@@ -50,11 +53,13 @@ function LoginSessionContainer(props) {
         });
       })
       .catch(() => {
-      // Catch all error handler
-        props.displayToastFailure(i18n._t(
-          'SessionManager.COULD_NOT_LOGOUT',
-          'Could not log out of session. Try again later.'
-        ));
+        // Catch all error handler
+        props.displayToastFailure(
+          i18n._t(
+            'SessionManager.COULD_NOT_LOGOUT',
+            'Could not log out of session. Try again later.',
+          ),
+        );
       })
       .finally(() => {
         setComplete(true);
@@ -63,7 +68,13 @@ function LoginSessionContainer(props) {
   }
 
   const { ID, ...loginSessionProps } = props;
-  const newProps = { logout, complete, failed, submitting, ...loginSessionProps };
+  const newProps = {
+    logout,
+    complete,
+    failed,
+    submitting,
+    ...loginSessionProps,
+  };
   return <LoginSession {...newProps} />;
 }
 

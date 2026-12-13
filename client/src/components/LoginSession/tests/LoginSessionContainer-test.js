@@ -8,18 +8,17 @@ let doResolve;
 let doReject;
 
 jest.mock('lib/Backend', () => ({
-  createEndpointFetcher: () => () => (
+  createEndpointFetcher: () => () =>
     new Promise((resolve, reject) => {
       doResolve = resolve;
       doReject = reject;
-    })
-  )
+    }),
 }));
 
 jest.useFakeTimers().setSystemTime(new Date('2021-03-12 03:47:22'));
 
 window.ss.config = {
-  SecurityID: 1234567890
+  SecurityID: 1234567890,
 };
 
 const sessionData = {
@@ -27,7 +26,7 @@ const sessionData = {
   IsCurrent: false,
   UserAgent: 'Chrome on Mac OS X 10.15.7',
   Created: '2021-01-20 00:33:41',
-  LastAccessed: '2021-03-11 03:47:22'
+  LastAccessed: '2021-03-11 03:47:22',
 };
 
 function makeProps(obj = {}) {
@@ -45,16 +44,17 @@ test('LoginSessionContainer should call displayToastSuccess on success', async (
   const displayToastSuccess = jest.fn();
   const displayToastFailure = jest.fn();
   const { container } = render(
-    <LoginSessionContainer {...makeProps({
-      displayToastSuccess,
-      displayToastFailure
-    })}
-    />
+    <LoginSessionContainer
+      {...makeProps({
+        displayToastSuccess,
+        displayToastFailure,
+      })}
+    />,
   );
   fireEvent.click(container.querySelector('.login-session__logout'));
   await screen.findByText('Logging out...');
   doResolve({
-    message: 'a great success'
+    message: 'a great success',
   });
   await new Promise((resolve) => setTimeout(resolve(), 0));
   expect(displayToastSuccess).toHaveBeenCalledWith('a great success');
@@ -70,18 +70,20 @@ test('LoginSessionContainer should call displayToastFailure on failure', async (
   const displayToastSuccess = jest.fn();
   const displayToastFailure = jest.fn();
   const { container } = render(
-    <LoginSessionContainer {...makeProps({
-      displayToastSuccess,
-      displayToastFailure
-    })}
-    />
+    <LoginSessionContainer
+      {...makeProps({
+        displayToastSuccess,
+        displayToastFailure,
+      })}
+    />,
   );
   fireEvent.click(container.querySelector('.login-session__logout'));
   await screen.findByText('Logging out...');
   doReject({
     response: {
-      text: () => Promise.resolve(JSON.stringify({ message: 'horrible failure' }))
-    }
+      text: () =>
+        Promise.resolve(JSON.stringify({ message: 'horrible failure' })),
+    },
   });
   await new Promise((resolve) => setTimeout(resolve(), 0));
   await screen.findByText('Log out');
@@ -93,21 +95,24 @@ test('LoginSessionContainer Handles HTTP Request failure', async () => {
   const displayToastSuccess = jest.fn();
   const displayToastFailure = jest.fn();
   const { container } = render(
-    <LoginSessionContainer {...makeProps({
-      displayToastSuccess,
-      displayToastFailure
-    })}
-    />
+    <LoginSessionContainer
+      {...makeProps({
+        displayToastSuccess,
+        displayToastFailure,
+      })}
+    />,
   );
   fireEvent.click(container.querySelector('.login-session__logout'));
   await screen.findByText('Logging out...');
   doReject({
     response: {
-      text: () => Promise.resolve('Horrible HTTP Failure')
-    }
+      text: () => Promise.resolve('Horrible HTTP Failure'),
+    },
   });
   await new Promise((resolve) => setTimeout(resolve(), 0));
   await screen.findByText('Log out');
   expect(displayToastSuccess).not.toHaveBeenCalled();
-  expect(displayToastFailure).toHaveBeenCalledWith('Could not log out of session. Try again later.');
+  expect(displayToastFailure).toHaveBeenCalledWith(
+    'Could not log out of session. Try again later.',
+  );
 });
