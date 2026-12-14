@@ -8,7 +8,7 @@ This module is the login session admin. It is part of the Silverstripe CMS 7 adm
 
 ## Old code that remains
 
-keep 0, port 2, rewrite 1, delete 4 (7 files in all). The folders are `client/src/boot`, `components` and `legacy`. Nothing here is converted in E0f. Epics: delete E2 4; port E7 2; rewrite E7 1.
+keep 0, port 2, rewrite 1, delete 4 (7 files in all). The folders are `client/src/boot`, `components` and `legacy`. Nothing here was converted in E0f. Epics: delete E2 4; port E7 2; rewrite E7 1.
 
 ## Skills
 
