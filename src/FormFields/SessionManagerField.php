@@ -113,6 +113,24 @@ class SessionManagerField extends FormField
     }
 
     /**
+     * The layout entry of the admin API: the member whose sessions the client lists through
+     * session-manager/login-sessions. An empty answer leaves the field out, when the user may view none of them.
+     */
+    public function getApiLayoutEntry(Member $user): array
+    {
+        $member = Member::get()->setUseCache(true)->byID($this->value);
+        if (!$member) {
+            return [];
+        }
+        foreach (LoginSession::getCurrentSessions($member) as $loginSession) {
+            if ($loginSession->canView($user)) {
+                return ['member' => $member->ID];
+            }
+        }
+        return [];
+    }
+
+    /**
      * @param Member $member
      * @return array
      */
