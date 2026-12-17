@@ -81,8 +81,7 @@ test('LoginSessionContainer should call displayToastFailure on failure', async (
   await screen.findByText('Logging out...');
   doReject({
     response: {
-      text: () =>
-        Promise.resolve(JSON.stringify({ message: 'horrible failure' })),
+      text: () => Promise.resolve(JSON.stringify({ message: 'horrible failure' })),
     },
   });
   await new Promise((resolve) => setTimeout(resolve(), 0));

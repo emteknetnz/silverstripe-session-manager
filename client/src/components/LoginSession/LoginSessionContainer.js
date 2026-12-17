@@ -42,10 +42,7 @@ function LoginSessionContainer(props) {
         return err.response.text().then((json) => {
           // Try to parse the error response
           const response = JSON.parse(json);
-          if (
-            typeof response !== 'object' ||
-            typeof response.message !== 'string'
-          ) {
+          if (typeof response !== 'object' || typeof response.message !== 'string') {
             return Promise.reject('No readable error message');
           }
           props.displayToastFailure(response.message);
