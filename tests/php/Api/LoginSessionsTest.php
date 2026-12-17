@@ -22,6 +22,8 @@ class LoginSessionsTest extends SecurityApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // ago() is read when a session is made and again when it is asserted, so the clock must not move between them
+        DBDatetime::set_mock_now(DBDatetime::now()->getValue());
         ViewEverySession::setOn(false);
     }
 
