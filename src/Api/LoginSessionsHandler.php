@@ -6,7 +6,7 @@ namespace SilverStripe\SessionManager\Api;
 
 use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ApiException;
-use SilverStripe\Admin\Api\RecordLister;
+use SilverStripe\Admin\Api\Records\RecordLister;
 use SilverStripe\Admin\Api\ResourceHandler;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Control\HTTPRequest;
@@ -46,6 +46,7 @@ class LoginSessionsHandler implements ResourceHandler
         if ($member) {
             $sessions = LoginSession::getCurrentSessions($member)->sort(['LastAccessed' => 'DESC', 'ID' => 'DESC']);
             foreach ($sessions as $session) {
+                // Jig sabotage switch, removed before the pull requests (see Sabotage)
                 if (Sabotage::isOn('login-sessions-skip-view-check') || $session->canView($user)) {
                     $viewable[] = $session;
                 }
@@ -94,6 +95,7 @@ class LoginSessionsHandler implements ResourceHandler
     {
         $session = LoginSession::get()->byID($id);
         $isRefused = !$session || (
+            // Jig sabotage switch, removed before the pull requests (see Sabotage)
             !Sabotage::isOn('login-sessions-delete-skips-check') && !$session->canDelete(Security::getCurrentUser())
         );
         if ($isRefused) {
