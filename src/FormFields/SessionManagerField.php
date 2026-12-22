@@ -2,11 +2,8 @@
 
 namespace SilverStripe\SessionManager\FormFields;
 
-use SilverStripe\Control\Director;
 use SilverStripe\Forms\FormField;
-use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
-use SilverStripe\SessionManager\Controllers\LoginSessionController;
 use SilverStripe\SessionManager\Models\LoginSession;
 use SilverStripe\Model\ModelData;
 
@@ -87,31 +84,6 @@ class SessionManagerField extends FormField
         return $this;
     }
 
-    public function Field($properties = array())
-    {
-        return $this->renderWith(SessionManagerField::class);
-    }
-
-    /**
-     * @return array
-     */
-    public function getSchemaDataDefaults()
-    {
-        $defaults = parent::getSchemaDataDefaults();
-
-        if (!$this->value && $this->getForm() && $this->getForm()->getRecord() instanceof Member) {
-            $member = $this->getForm()->getRecord();
-        } else {
-            $member = Member::get()->setUseCache(true)->byID($this->value);
-        }
-
-        return array_merge($defaults, [
-            'schema' => [
-                'loginSessions' => $this->getLoginSessions($member)
-            ],
-        ]);
-    }
-
     /**
      * The layout entry of the admin API: the member whose sessions the client lists through
      * session-manager/login-sessions. An empty answer leaves the field out, when the user may view none of them.
@@ -128,49 +100,5 @@ class SessionManagerField extends FormField
             }
         }
         return [];
-    }
-
-    /**
-     * @param Member $member
-     * @return array
-     */
-    protected function getLoginSessions(Member $member)
-    {
-        $logOutEndpoint = LoginSessionController::singleton()->Link();
-
-        $loginSessions = [];
-        foreach (LoginSession::getCurrentSessions($member) as $loginSession) {
-            if (!$loginSession->canView()) {
-                continue;
-            }
-
-
-            $loginSessions[] = [
-                'ID' => $loginSession->ID,
-                'IPAddress' => $loginSession->IPAddress,
-                'UserAgent' => $loginSession->getFriendlyUserAgent(),
-                'IsCurrent' => $loginSession->isCurrent(),
-                'Persistent' => $loginSession->Persistent,
-                'Member' => [
-                    'Name' => Member::get()->setUseCache(true)->byID($loginSession->MemberID)->Name ?? ''
-                ],
-                'Created' => $this->addUtcOffset($loginSession->Created),
-                'LastAccessed' => $this->addUtcOffset($loginSession->LastAccessed),
-                'LogOutEndpoint' => $logOutEndpoint,
-            ];
-        }
-        return $loginSessions;
-    }
-
-    /**
-     * Will suffix a timezone offset, based on the timezone the server is configured for
-     * e.g.'+13:00' if server timezone is set to Pacific/Auckland
-     *
-     * @param string $mysqlDatetime
-     * @return string
-     */
-    private function addUtcOffset(string $mysqlDatetime)
-    {
-        return $mysqlDatetime . date('P');
     }
 }

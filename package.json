@@ -1,7 +1,6 @@
 {
   "name": "silverstripe-session-manager",
   "description": "Allow users to manage and revoke access to multiple login sessions across devices.",
-  "main": "./client/src/boot/index.js",
   "author": "SilverStripe Ltd",
   "engines": {
     "node": ">=24"
